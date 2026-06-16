@@ -1,7 +1,7 @@
+name: Update APBDes
+
 permissions:
 contents: write
-
-name: Update APBDes
 
 on:
 workflow_dispatch:
@@ -14,7 +14,11 @@ runs-on: ubuntu-latest
 
 ```
 steps:
-  - uses: actions/checkout@v4
+  - name: Checkout
+    uses: actions/checkout@v4
+    with:
+      persist-credentials: true
+      fetch-depth: 0
 
   - name: Download JSON
     run: |
@@ -22,13 +26,18 @@ steps:
       "https://dpmd.jemberkab.go.id/api/apbdes/18.2008.?tahun=2026" \
       -o apbdes-2026.json
 
-  - name: Commit and Push
+  - name: Commit
     run: |
-      git config user.name "github-actions[bot]"
-      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git config --global user.name "github-actions[bot]"
+      git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      git add .
-      git diff --cached --quiet || git commit -m "Update data"
+      git add apbdes-2026.json
 
-      git push
+      git diff --cached --quiet || git commit -m "Update APBDes"
+
+  - name: Push
+    uses: ad-m/github-push-action@master
+    with:
+      github_token: ${{ secrets.GITHUB_TOKEN }}
+      branch: main
 ```
